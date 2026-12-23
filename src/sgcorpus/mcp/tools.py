@@ -22,6 +22,8 @@ from typing import Any
 from .. import urn as urnlib
 from ..store import sqlite as store
 
+NOT_AVAILABLE = "NOT AVAILABLE YET: always answers out_of_coverage. Planned: "
+
 TOOL_SPECS: list[dict[str, Any]] = [
     {
         "name": "search",
@@ -74,7 +76,7 @@ TOOL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "list_amendments",
-        "description": "The amendment history of a provision, with amending Acts and commencement dates.",
+        "description": NOT_AVAILABLE + "The amendment history of a provision, with amending Acts and commencement dates.",
         "inputSchema": {
             "type": "object",
             "properties": {"urn": {"type": "string"}},
@@ -83,7 +85,7 @@ TOOL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "find_citing",
-        "description": "Everything in the corpus that cites a given authority, with the citing passage.",
+        "description": NOT_AVAILABLE + "Everything in the corpus that cites a given authority, with the citing passage.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -97,7 +99,8 @@ TOOL_SPECS: list[dict[str, Any]] = [
     {
         "name": "parliamentary_intent",
         "description": (
-            "The parliamentary material behind a provision: the enacting or amending Act, "
+            NOT_AVAILABLE
+            + "The parliamentary material behind a provision: the enacting or amending Act, "
             "the Bill, the second-reading sitting and the speeches on it. Admissible as an "
             "aid to construction under s 9A of the Interpretation Act 1965. Bill-to-sitting "
             "linkage is inferred from title matching and is confidence-scored; pass the "
@@ -131,7 +134,8 @@ TOOL_SPECS: list[dict[str, Any]] = [
     {
         "name": "resolve_citation",
         "description": (
-            "Resolve a citation string to a URN. On failure, distinguishes 'this authority "
+            NOT_AVAILABLE
+            + "Resolve a citation string to a URN. On failure, distinguishes 'this authority "
             "does not exist' from 'this corpus does not cover it' and returns near-misses."
         ),
         "inputSchema": {
