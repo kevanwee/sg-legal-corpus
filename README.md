@@ -6,9 +6,9 @@ Four sources, one record shape, one identifier scheme, provenance on every row:
 
 | Corpus | Authority | Source | Adapter | Status |
 |---|---|---|---|---|
-| Statutes & subsidiary legislation | AGC | [Singapore Statutes Online](https://sso.agc.gov.sg/) | `sso` | planned |
-| Written judgments | Supreme / State / Family Courts | [eLitigation](https://www.elitigation.sg/) | `elitigation` | planned |
-| Data-protection enforcement | PDPC | [pdpc.gov.sg](https://www.pdpc.gov.sg/all-commissions-decisions) | `pdpc` | planned |
+| Statutes & subsidiary legislation | AGC | [Singapore Statutes Online](https://sso.agc.gov.sg/) | `sso` | implemented; not yet fully verified against the source |
+| Written judgments | Supreme / State / Family Courts | [eLitigation](https://www.elitigation.sg/) | `elitigation` | implemented; not yet fully verified against the source |
+| Data-protection enforcement | PDPC | [pdpc.gov.sg](https://www.pdpc.gov.sg/all-commissions-decisions) | `pdpc` | implemented; not yet fully verified against the source |
 | Parliamentary debate | Parliament of Singapore | [SPRS Hansard](https://sprs.parl.gov.sg/) | `hansard` | **implemented** |
 
 Prior art: this consolidates and rewrites four prototype scrapers — [sgstatutescraper](https://github.com/kevanwee/sgstatutescraper), [elitiscraper](https://github.com/kevanwee/elitiscraper), [pdpcscraper](https://github.com/kevanwee/pdpcscraper), [hansardscraper](https://github.com/kevanwee/hansardscraper). Those repos stay as-is; see [docs/adr/0002-vendor-the-scrapers.md](docs/adr/0002-vendor-the-scrapers.md) for why they are rewritten rather than wrapped.
@@ -22,7 +22,7 @@ An agent answering a Singapore legal question needs four things at once and curr
 3. **The regulator's enforcement practice** where one exists.
 4. **What Parliament said the provision was for** when it was enacted or amended.
 
-(4) is the differentiator. The `parliamentary_intent` tool walks provision → amending Act → Bill → second-reading debate → the speeches on that clause, so a question about purposive interpretation under s 9A of the Interpretation Act 1965 can be answered with citations rather than recollection.
+(4) is the differentiator. The planned `parliamentary_intent` tool will walk provision → amending Act → Bill → second-reading debate → the speeches on that clause, so a question about purposive interpretation under s 9A of the Interpretation Act 1965 could then be answered with citations rather than recollection.
 
 ## Design commitments
 
@@ -102,12 +102,17 @@ sgcorpus serve
 | `search` | Full-text across any corpus, filtered by authority, court, date, obligation |
 | `get_document` | Fetch by URN, whole or by part |
 | `get_provision` | A statutory provision **as in force on a given date** |
+| `pdpc_decisions` | Enforcement decisions by obligation, outcome, penalty band, year |
+| `corpus_stats` | Coverage and freshness per corpus |
+
+Planned for Phase 5. These are listed by the server but only answer "not available":
+
+| Tool | Will answer |
+|---|---|
 | `list_amendments` | The amendment history of a provision, with commencement dates |
 | `find_citing` | Everything that cites a given authority |
 | `parliamentary_intent` | The debates behind a provision — Bill, second reading, speeches |
-| `pdpc_decisions` | Enforcement decisions by obligation, outcome, penalty band, year |
 | `resolve_citation` | A citation string → a URN, or an honest failure |
-| `corpus_stats` | Coverage and freshness per corpus |
 
 Contracts, argument schemas and worked examples: [docs/mcp-tools.md](docs/mcp-tools.md).
 
@@ -122,7 +127,7 @@ Verified against the live source over three sitting days (5–7 February 2024): 
 - **The SPRS endpoint has changed.** It is now a JSON `POST`, not a `GET` with a query string. The old form returns HTTP 500 for every date — which reads as "no sitting" — so the prototype scraper now collects nothing while exiting successfully. See [docs/sources/hansard.md](docs/sources/hansard.md#endpoint).
 - **The scale of the Excel truncation is worse than it looks.** Three sitting days hold 1,647,854 characters of speech. At one 32,767-character cell per day, the prototype's format retains about 6% of the debate.
 
-The other three adapters are specified in `docs/sources/` and stubbed in `src/sgcorpus/adapters/`. Each source note records the endpoints, the pagination behaviour, the known failure modes, and the specific defects in the prototype scraper that the rewrite must not inherit.
+The other three adapters are written and tested offline against saved pages. Their phase gates, which compare against the live source, have not been met: see the status line in each note in `docs/sources/`. Each source note records the endpoints, the pagination behaviour, the known failure modes, and the specific defects in the prototype scraper that the rewrite must not inherit.
 
 Roadmap and phase gates: [docs/roadmap.md](docs/roadmap.md).
 
